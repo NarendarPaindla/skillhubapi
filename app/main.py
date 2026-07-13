@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 from app.core.config import settings
 from contextlib import asynccontextmanager
 from app.db.database import (
@@ -6,6 +6,9 @@ from app.db.database import (
     close_mongodb_connection,
     database,
 )
+
+from app.api.skills import router as skill_router
+from app.exceptions.handlers import (http_exception_handler)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,9 +23,9 @@ app=FastAPI(
     version=settings.project_version,
     lifespan=lifespan
 )
+app.add_exception_handler(HTTPException,http_exception_handler)
 
-
-
+app.include_router(prefix="/api/v1", router=skill_router)
 
 @app.get("/")
 async def root():
