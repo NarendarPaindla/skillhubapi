@@ -1,7 +1,10 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel
+from pydantic import EmailStr
+from pydantic import Field
 
 
-class UserCreate(BaseModel):
+class UserBase(BaseModel):
+
     full_name: str = Field(
         ...,
         min_length=2,
@@ -21,35 +24,19 @@ class UserCreate(BaseModel):
     location: str | None = None
 
 
-class UserUpdate(BaseModel):
-    full_name: str = Field(
+class UserCreate(UserBase):
+
+    password: str = Field(
         ...,
-        min_length=2,
+        min_length=8,
         max_length=100
     )
 
-    username: str = Field(
-        ...,
-        min_length=3,
-        max_length=30
-    )
 
-    email: EmailStr
-
-    bio: str | None = None
-
-    location: str | None = None
+class UserUpdate(UserBase):
+    pass
 
 
-class UserResponse(BaseModel):
+class UserResponse(UserBase):
+
     id: str
-
-    full_name: str
-
-    username: str
-
-    email: EmailStr
-
-    bio: str | None = None
-
-    location: str | None = None

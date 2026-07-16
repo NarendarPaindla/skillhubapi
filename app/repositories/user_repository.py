@@ -7,15 +7,13 @@ class UserRepository:
 
     async def create(
         self,
-        user_data: dict
+        data: dict
     ):
         return await database.users.insert_one(
-            user_data
+            data
         )
 
-    async def get_all(
-        self
-    ):
+    async def get_all(self):
         return await (
             database.users
             .find()

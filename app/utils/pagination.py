@@ -1,42 +1,36 @@
 def paginated_response(
-
-    message,
-
+    message: str,
     data,
-
-    page,
-
-    limit,
-
-    total_records,
-
-    total_pages,
-
-    has_next,
-
-    has_previous
+    page: int,
+    limit: int,
+    total_records: int,
+    total_pages: int,
+    has_next: bool,
+    has_previous: bool
 ):
 
     return {
 
-        "success":True,
+        "success": True,
 
-        "message":message,
+        "message": message,
 
-        "data":data,
+        "data": data,
 
-        "pagination":{
+        "pagination": {
 
-            "page":page,
+            "page": page,
 
-            "limit":limit,
+            "limit": limit,
 
-            "total_records":total_records,
+            "total_records": total_records,
 
-            "total_pages":total_pages,
+            "total_pages": total_pages,
 
-            "has_next":has_next,
+            "has_next": has_next,
 
-            "has_previous":has_previous
+            "has_previous": has_previous,
+
+            "current_count": len(data)
         }
     }

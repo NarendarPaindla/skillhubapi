@@ -1,12 +1,10 @@
 from fastapi import APIRouter
 from fastapi import HTTPException
-from fastapi import Query
 from fastapi import status
 
 from app.schemas.user_schema import (
     UserCreate,
-    UserUpdate,
-    UserResponse
+    UserUpdate
 )
 
 from app.services.user_service import (
@@ -26,11 +24,16 @@ from app.utils.serializer import (
     user_serializer_list
 )
 
-router = APIRouter(
-    prefix="/users",
-    tags=["Users"]
-)
+from app.core.config import settings
 
+
+router = APIRouter(
+
+    prefix=f"{settings.api_prefix}/users",
+
+    tags=["Users"]
+
+)
 @router.post(
     "/",
     status_code=status.HTTP_201_CREATED
@@ -38,15 +41,21 @@ router = APIRouter(
 async def create_user(
     user: UserCreate
 ):
+
     result = await user_service.create_user(
         user
     )
 
     return success_response(
+
         "User Created Successfully",
+
         {
+
             "id": str(result.inserted_id)
+
         }
+
     )
 
 @router.get("/")
@@ -55,13 +64,14 @@ async def get_users():
     users = await user_service.get_users()
 
     return success_response(
+
         "Users fetched successfully",
+
         user_serializer_list(users)
+
     )
 
-@router.get(
-    "/{user_id}"
-)
+@router.get("/{user_id}")
 async def get_user(
     user_id: str
 ):
@@ -81,13 +91,14 @@ async def get_user(
     )
 
     return success_response(
+
         "User fetched successfully",
+
         user_serializer(user)
+
     )
 
-@router.put(
-    "/{user_id}"
-)
+@router.put("/{user_id}")
 async def update_user(
     user_id: str,
     user: UserUpdate
@@ -103,16 +114,17 @@ async def update_user(
             detail="Invalid User ID"
         )
 
-    updated_user = (
-        await user_service.update_user(
-            object_id,
-            user
-        )
+    updated_user = await user_service.update_user(
+        object_id,
+        user
     )
 
     return success_response(
+
         "User Updated Successfully",
+
         user_serializer(updated_user)
+
     )
 
 @router.delete(
@@ -136,3 +148,4 @@ async def delete_user(
     await user_service.delete_user(
         object_id
     )
+    

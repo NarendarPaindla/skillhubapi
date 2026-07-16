@@ -1,6 +1,9 @@
 from fastapi import HTTPException
 
-from app.repository.user_repository import (
+from app.core.security import (
+    hash_password
+)
+from app.repositories.user_repository import (
     user_repository
 )
 
@@ -11,8 +14,10 @@ class UserService:
         self,
         user
     ):
-        existing_email = await user_repository.get_by_email(
-            user.email
+        existing_email = await (
+            user_repository.get_by_email(
+                user.email
+            )
         )
 
         if existing_email:
@@ -21,8 +26,8 @@ class UserService:
                 detail="Email already exists"
             )
 
-        existing_username = (
-            await user_repository.get_by_username(
+        existing_username = await (
+            user_repository.get_by_username(
                 user.username
             )
         )
@@ -33,21 +38,23 @@ class UserService:
                 detail="Username already exists"
             )
 
-        return await user_repository.create(
-            user.model_dump()
-        )
+        data = user.model_dump()
 
-    async def get_users(
-        self
-    ):
+        data["password"] = hash_password(user.password)
+
+        return await user_repository.create(data)
+
+    async def get_users(self):
         return await user_repository.get_all()
 
     async def get_user(
         self,
         object_id
     ):
-        user = await user_repository.get_by_id(
-            object_id
+        user = await (
+            user_repository.get_by_id(
+                object_id
+            )
         )
 
         if user is None:

@@ -10,7 +10,7 @@ from app.db.database import (
 from app.api.skills import router as skill_router
 from app.exceptions.handlers import (http_exception_handler)
 from app.api.users import router as user_router
-
+from app.api.auth import router as auth_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_mongodb()
@@ -28,6 +28,7 @@ app.add_exception_handler(HTTPException,http_exception_handler)
 
 app.include_router(skill_router)
 app.include_router(user_router)
+app.include_router(auth_router)
 @app.get("/")
 async def root():
     return {
